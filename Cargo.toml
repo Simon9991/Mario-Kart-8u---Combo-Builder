@@ -1,6 +1,6 @@
 [package]
 name = "combo_builder_mk8"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 description = "Mario Kart 8 (Wii U) combo builder for Time Trials"
 license = "MIT"
@@ -12,3 +12,8 @@ gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
 
 [dev-dependencies]
 anyhow = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

@@ -4,9 +4,30 @@ Desktop app to build Mario Kart 8 (Wii U) combos for Time Trials.
 
 Built in Rust with [GPUI](https://gpui.rs). Targets Windows, macOS and Linux on x86_64 and ARM64.
 
+## Download
+
+Prebuilt versions are on the [releases page](https://github.com/Simon9991/Mario-Kart-8u---Combo-Builder/releases).
+
+| Platform | File | Notes |
+|---|---|---|
+| macOS (Apple Silicon and Intel) | `...-macos-universal.zip` | macOS 10.15.7 or newer. Unzip and move the app to Applications. |
+| Windows x86_64 | `...-windows-x86_64.zip` | Windows 10 or 11 with a Direct3D 11 GPU driver. |
+| Windows ARM64 | `...-windows-aarch64.zip` | Same as above, for ARM devices. |
+| Linux x86_64 | `...-linux-x86_64.tar.gz` | glibc 2.35 or newer (Ubuntu 22.04 and later). |
+| Linux ARM64 | `...-linux-aarch64.tar.gz` | Same as above, for ARM devices. |
+
+The builds are not code-signed, so the system asks for confirmation on first launch:
+
+- macOS: open the app once, then go to System Settings > Privacy & Security and click "Open Anyway". Alternatively run `xattr -dr com.apple.quarantine "/Applications/MK8 Combo Builder.app"`.
+- Windows: on the SmartScreen dialog, click "More info" then "Run anyway".
+
+On Linux the app needs a Vulkan or OpenGL driver and the fontconfig, xkbcommon and Wayland or X11 libraries, which desktop distributions ship by default.
+
+`SHA256SUMS.txt` in each release lists the checksum of every file.
+
 ## Requirements
 
-Latest stable Rust (`rustup update stable`). GPUI tracks the latest stable and guarantees no MSRV.
+To build from source: latest stable Rust (`rustup update stable`). GPUI tracks the latest stable and guarantees no MSRV.
 
 ### macOS
 
@@ -82,6 +103,23 @@ The Coins tab charts the top speed of each combo from 0 to 10 coins on ground, i
 ## Planned features
 
 - View menu: show or hide columns, graphs and other panels.
+
+## Releasing
+
+Releases are built by the `Release` GitHub Actions workflow for Linux, Windows and macOS on x86_64 and ARM64.
+
+1. Set the new version in `Cargo.toml`, run `cargo build` to update `Cargo.lock`, and commit.
+2. Tag the commit and push the tag:
+
+   ```sh
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+
+3. The workflow checks that the tag matches the version in `Cargo.toml`, builds every platform and creates a draft release with the archives and their checksums.
+4. Review the draft on the releases page and publish it.
+
+Running the workflow manually from the Actions tab builds every platform without creating a release, which is useful to test a change to the pipeline. The macOS bundle can also be built locally with `./scripts/bundle_macos.sh`.
 
 ## Game data
 
