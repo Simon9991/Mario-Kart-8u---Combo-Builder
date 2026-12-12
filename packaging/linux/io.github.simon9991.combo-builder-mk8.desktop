@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MK8 Combo Builder
+Comment=Mario Kart 8 (Wii U) combo builder for Time Trials
+Exec=combo_builder_mk8
+Icon=io.github.simon9991.combo-builder-mk8
+Terminal=false
+Categories=Game;Utility;
+StartupWMClass=io.github.simon9991.combo-builder-mk8

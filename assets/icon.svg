@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c3140"/>
+      <stop offset="1" stop-color="#12141a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- the tile spans 100..924, examples/generate_icons.rs crops to it for Windows and Linux -->
+  <rect x="100" y="100" width="824" height="824" rx="184" fill="url(#tile)"/>
+
+  <!-- tire -->
+  <circle cx="512" cy="512" r="266" fill="none" stroke="#ffc233" stroke-width="76"/>
+
+  <!-- stat bars: speed, handling, general -->
+  <g fill="#3a4152">
+    <rect x="340" y="400" width="344" height="56" rx="28"/>
+    <rect x="340" y="484" width="344" height="56" rx="28"/>
+    <rect x="340" y="568" width="344" height="56" rx="28"/>
+  </g>
+  <rect x="340" y="400" width="290" height="56" rx="28" fill="#ff6b57"/>
+  <rect x="340" y="484" width="344" height="56" rx="28" fill="#57a6ff"/>
+  <rect x="340" y="568" width="220" height="56" rx="28" fill="#4cd6a0"/>
+</svg>

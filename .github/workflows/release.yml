@@ -13,6 +13,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   BINARY_NAME: combo_builder_mk8
+  APP_ID: io.github.simon9991.combo-builder-mk8
 
 jobs:
   version:
@@ -93,7 +94,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           mkdir -p "target/dist/$ARCHIVE"
-          cp "target/$TARGET/release/$BINARY_NAME" LICENSE README.md "target/dist/$ARCHIVE"
+          cp "target/$TARGET/release/$BINARY_NAME" LICENSE README.md "packaging/linux/$APP_ID.desktop" "target/dist/$ARCHIVE"
+          cp assets/icon.png "target/dist/$ARCHIVE/$APP_ID.png"
           tar -C target/dist -czf "target/dist/$ARCHIVE.tar.gz" "$ARCHIVE"
 
       - name: Package for Windows

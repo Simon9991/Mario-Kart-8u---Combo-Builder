@@ -23,9 +23,10 @@ for target in "${TARGETS[@]}"; do
 done
 
 rm -rf "$APP_DIR" "$ARCHIVE"
-mkdir -p "$APP_DIR/Contents/MacOS"
+mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 lipo -create -output "$APP_DIR/Contents/MacOS/$BINARY_NAME" "${BINARIES[@]}"
 sed "s/@VERSION@/$VERSION/g" packaging/macos/Info.plist > "$APP_DIR/Contents/Info.plist"
+cp assets/icon.icns "$APP_DIR/Contents/Resources/icon.icns"
 
 # ad-hoc signature: required to run on Apple Silicon, it does not satisfy Gatekeeper
 codesign --force --sign - "$APP_DIR"

@@ -771,8 +771,11 @@ name = "combo_builder_mk8"
 version = "1.0.0"
 dependencies = [
  "anyhow",
+ "embed-resource",
  "gpui",
  "gpui_platform",
+ "image",
+ "resvg",
 ]
 
 [[package]]

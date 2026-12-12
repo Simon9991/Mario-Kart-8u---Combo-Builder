@@ -8,6 +8,8 @@
     <string>MK8 Combo Builder</string>
     <key>CFBundleExecutable</key>
     <string>combo_builder_mk8</string>
+    <key>CFBundleIconFile</key>
+    <string>icon</string>
     <key>CFBundleIdentifier</key>
     <string>io.github.simon9991.combo-builder-mk8</string>
     <key>CFBundleInfoDictionaryVersion</key>

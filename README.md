@@ -21,7 +21,13 @@ The builds are not code-signed, so the system asks for confirmation on first lau
 - macOS: open the app once, then go to System Settings > Privacy & Security and click "Open Anyway". Alternatively run `xattr -dr com.apple.quarantine "/Applications/MK8 Combo Builder.app"`.
 - Windows: on the SmartScreen dialog, click "More info" then "Run anyway".
 
-On Linux the app needs a Vulkan or OpenGL driver and the fontconfig, xkbcommon and Wayland or X11 libraries, which desktop distributions ship by default.
+On Linux the app needs a Vulkan or OpenGL driver and the fontconfig, xkbcommon and Wayland or X11 libraries, which desktop distributions ship by default. The binary runs from anywhere; to get a launcher entry with the icon, install it from the extracted folder:
+
+```sh
+install -Dm755 combo_builder_mk8 ~/.local/bin/combo_builder_mk8
+install -Dm644 io.github.simon9991.combo-builder-mk8.desktop ~/.local/share/applications/io.github.simon9991.combo-builder-mk8.desktop
+install -Dm644 io.github.simon9991.combo-builder-mk8.png ~/.local/share/icons/hicolor/256x256/apps/io.github.simon9991.combo-builder-mk8.png
+```
 
 `SHA256SUMS.txt` in each release lists the checksum of every file.
 
@@ -120,6 +126,14 @@ Releases are built by the `Release` GitHub Actions workflow for Linux, Windows a
 4. Review the draft on the releases page and publish it.
 
 Running the workflow manually from the Actions tab builds every platform without creating a release, which is useful to test a change to the pipeline. The macOS bundle can also be built locally with `./scripts/bundle_macos.sh`.
+
+## App icon
+
+The icon is drawn in `assets/icon.svg`. After changing it, regenerate the macOS, Windows and Linux icon files:
+
+```sh
+cargo run --example generate_icons
+```
 
 ## Game data
 
