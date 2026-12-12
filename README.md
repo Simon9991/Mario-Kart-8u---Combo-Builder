@@ -78,7 +78,7 @@ Pick a driver, body, tires and glider. Parts boxed together have identical stats
 
 ### Comparing combos
 
-The bar at the top holds up to four combos, named A to D, each with its own color. "Add combo" copies the combo being edited, so a comparison starts from the same parts. Click a combo to edit it: the part picker then shows its parts in its color, and letters mark the parts used by the other combos. With two or more combos, both tabs of the right panel show one value per combo, and the stats that are the same for every combo are dimmed.
+The bar at the top holds up to four combos, named A to D, each with its own color. "Add combo" copies the combo being edited, so a comparison starts from the same parts. Click a combo to edit it: the part picker then shows its parts in its color, and letters mark the parts used by the other combos. With two or more combos, both tabs of the right panel show one value per combo, and the stats that are the same for every combo are dimmed. "Differences from" picks a reference combo: the other combos then show their gap to it (`+0.24`, `-6`, or `=` when equal) in the Bars and Real values tabs.
 
 ### Real values
 

@@ -1,5 +1,6 @@
 use super::{
     bar_table::{BarRow, BarSection, MAX_IN_GAME_VALUE, MIN_IN_GAME_VALUE, SECTIONS},
+    measure::{Measure, compared_value, reference_for},
     tag_badge::{tag_badge, tag_color},
 };
 use crate::{
@@ -11,7 +12,7 @@ use crate::{
 use gpui::{App, Div, FontWeight, Role, Stateful, Window, div, prelude::*, px, relative, rgb};
 
 const LABEL_WIDTH: f32 = 108.0;
-const VALUE_WIDTH: f32 = 36.0;
+const VALUE_WIDTH: f32 = 42.0;
 const ROW_HEIGHT: f32 = 28.0;
 const BARS_HEIGHT: f32 = 20.0;
 const BAR_GAP: f32 = 2.0;
@@ -19,6 +20,7 @@ const BAR_RADIUS: f32 = 2.0;
 const BADGE_SIZE: f32 = 16.0;
 const SMALL_TEXT_SIZE: f32 = 11.0;
 const IDENTICAL_OPACITY: f32 = 0.4;
+const IN_GAME_VALUE_DECIMALS: usize = 2;
 
 const FOOTNOTE: &str = "Values match the in-game bars. Stats where every combo has the same \
     value are dimmed.";
@@ -26,14 +28,26 @@ const FOOTNOTE: &str = "Values match the in-game bars. Stats where every combo h
 #[derive(IntoElement)]
 pub struct BarComparison {
     entries: Vec<ComboEntry>,
+    reference_position: Option<usize>,
 }
 
 impl BarComparison {
-    pub fn new(entries: Vec<ComboEntry>) -> Self {
-        Self { entries }
+    pub fn new(entries: Vec<ComboEntry>, reference_position: Option<usize>) -> Self {
+        Self {
+            entries,
+            reference_position,
+        }
     }
 
     fn render_header(&self) -> Div {
+        let reference = self
+            .reference_position
+            .and_then(|position| self.entries.get(position));
+        let title = match reference {
+            Some(entry) => format!("DIFFERENCE FROM {}", entry.tag.letter()),
+            None => "IN-GAME VALUE".to_string(),
+        };
+
         div()
             .flex()
             .items_center()
@@ -41,7 +55,7 @@ impl BarComparison {
             .text_size(px(SMALL_TEXT_SIZE))
             .font_weight(FontWeight::BOLD)
             .text_color(rgb(theme::TEXT_MUTED))
-            .child(div().flex_1().child("IN-GAME VALUE"))
+            .child(div().flex_1().child(title))
             .children(
                 self.entries
                     .iter()
@@ -67,6 +81,11 @@ impl BarComparison {
         let mut points = self.entries.iter().map(|entry| entry.combo.points(stat));
         let first_points = points.next();
         let is_identical = points.all(|points| Some(points) == first_points);
+        let measures: Vec<Measure> = self
+            .entries
+            .iter()
+            .map(|entry| Measure::fixed(entry.combo.in_game_value(stat), IN_GAME_VALUE_DECIMALS))
+            .collect();
 
         div()
             .h(px(ROW_HEIGHT))
@@ -84,12 +103,16 @@ impl BarComparison {
                     .gap(px(BAR_GAP))
                     .children(self.entries.iter().map(|entry| render_bar(stat, entry))),
             )
-            .children(self.entries.iter().map(|entry| {
-                value_cell()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(rgb(tag_color(entry.tag)))
-                    .child(format!("{:.2}", entry.combo.in_game_value(stat)))
-            }))
+            .children(self.entries.iter().zip(&measures).enumerate().map(
+                |(i, (entry, measure))| {
+                    compared_value(
+                        value_cell().font_weight(FontWeight::SEMIBOLD),
+                        *measure,
+                        reference_for(&measures, self.reference_position, i),
+                        tag_color(entry.tag),
+                    )
+                },
+            ))
     }
 }
 

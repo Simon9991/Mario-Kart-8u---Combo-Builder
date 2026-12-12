@@ -2,6 +2,7 @@ mod bar_comparison;
 mod bar_table;
 mod coin_sheet;
 mod combo_bar;
+mod measure;
 mod part_picker;
 mod real_value_comparison;
 mod real_value_sheet;
@@ -88,6 +89,11 @@ impl ComboBuilder {
         self.comparison.remove(tag);
         // the clicked remove button is gone, keep the keyboard focus inside the app
         window.focus(&self.focus_handle, cx);
+        cx.notify();
+    }
+
+    pub fn set_reference(&mut self, reference: Option<ComboTag>, cx: &mut Context<Self>) {
+        self.comparison.set_reference(reference);
         cx.notify();
     }
 

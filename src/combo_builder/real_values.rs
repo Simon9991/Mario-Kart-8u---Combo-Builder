@@ -1,3 +1,4 @@
+use super::measure::Measure;
 use crate::{
     combo::Combo,
     data::{
@@ -21,26 +22,28 @@ const OFF_ROAD_COLUMNS: [&str; 6] = [
     "Speed L", "Speed M", "Speed H", "Slip L", "Slip M", "Slip H",
 ];
 
+pub enum RowContent {
+    Header(&'static [&'static str]),
+    Measures(Vec<Measure>),
+}
+
 pub struct RealValueRow {
     pub label: &'static str,
-    pub cells: Vec<String>,
-    pub is_header: bool,
+    pub content: RowContent,
 }
 
 impl RealValueRow {
-    fn new(label: &'static str, cells: Vec<String>) -> Self {
+    fn new(label: &'static str, measures: Vec<Measure>) -> Self {
         Self {
             label,
-            cells,
-            is_header: false,
+            content: RowContent::Measures(measures),
         }
     }
 
-    fn header(columns: &[&str]) -> Self {
+    fn header(columns: &'static [&'static str]) -> Self {
         Self {
             label: "",
-            cells: columns.iter().map(|column| column.to_string()).collect(),
-            is_header: true,
+            content: RowContent::Header(columns),
         }
     }
 
@@ -49,7 +52,7 @@ impl RealValueRow {
 
         Self::new(
             label,
-            vec![format!("{no_coins:.2}"), format!("{ten_coins:.2}")],
+            vec![Measure::fixed(no_coins, 2), Measure::fixed(ten_coins, 2)],
         )
     }
 
@@ -59,9 +62,9 @@ impl RealValueRow {
         Self::new(
             label,
             vec![
-                format!("{steer:.4}"),
-                format!("{drift:.4}"),
-                format!("{auto_drift_charge:.1}"),
+                Measure::fixed(steer, 4),
+                Measure::fixed(drift, 4),
+                Measure::fixed(auto_drift_charge, 1),
             ],
         )
     }
@@ -75,9 +78,36 @@ impl RealValueRow {
             speeds
                 .iter()
                 .chain(slips)
-                .map(|value| format!("{value:.3}"))
+                .map(|value| Measure::fixed(*value, 3))
                 .collect(),
         )
+    }
+
+    pub fn is_header(&self) -> bool {
+        matches!(self.content, RowContent::Header(_))
+    }
+
+    pub fn texts(&self) -> Vec<String> {
+        match &self.content {
+            RowContent::Header(columns) => {
+                columns.iter().map(|column| column.to_string()).collect()
+            }
+            RowContent::Measures(measures) => measures.iter().map(Measure::text).collect(),
+        }
+    }
+
+    fn measures(&self) -> &[Measure] {
+        match &self.content {
+            RowContent::Header(_) => &[],
+            RowContent::Measures(measures) => measures,
+        }
+    }
+
+    fn cell_count(&self) -> usize {
+        match &self.content {
+            RowContent::Header(columns) => columns.len(),
+            RowContent::Measures(measures) => measures.len(),
+        }
     }
 }
 
@@ -106,17 +136,16 @@ impl RealValueTable {
     pub fn column_count(&self) -> usize {
         self.rows
             .iter()
-            .map(|row| row.cells.len())
+            .map(RealValueRow::cell_count)
             .chain([self.columns.len()])
             .max()
             .unwrap_or(0)
     }
 
-    fn values(&self) -> impl Iterator<Item = String> {
+    fn measures(&self) -> impl Iterator<Item = Measure> {
         self.rows
             .iter()
-            .filter(|row| !row.is_header)
-            .flat_map(|row| row.cells.iter().cloned())
+            .flat_map(|row| row.measures().iter().copied())
     }
 
     fn speed(combo: &Combo) -> Self {
@@ -134,7 +163,7 @@ impl RealValueTable {
                 RealValueRow::coin_speeds("Water", water),
                 RealValueRow::coin_speeds("Anti-gravity", anti_gravity),
                 RealValueRow::header(&["Gliding"]),
-                RealValueRow::new("Air", vec![format!("{gliding:.2}")]),
+                RealValueRow::new("Air", vec![Measure::fixed(gliding, 2)]),
             ],
             is_compact: false,
         }
@@ -156,7 +185,10 @@ impl RealValueTable {
                 RealValueRow::steering("Water", water),
                 RealValueRow::steering("Anti-gravity", anti_gravity),
                 RealValueRow::header(&["Roll", "Move"]),
-                RealValueRow::new("Air", vec![format!("{roll:.3}"), format!("{movement:.2}")]),
+                RealValueRow::new(
+                    "Air",
+                    vec![Measure::fixed(roll, 3), Measure::fixed(movement, 2)],
+                ),
             ],
             is_compact: false,
         }
@@ -170,8 +202,8 @@ impl RealValueTable {
             color: theme::GENERAL,
             columns: &[],
             rows: vec![
-                RealValueRow::new("Factor", vec![format!("{factor:.3}")]),
-                RealValueRow::new("Cap per frame", vec![format!("{cap:.3}")]),
+                RealValueRow::new("Factor", vec![Measure::fixed(factor, 3)]),
+                RealValueRow::new("Cap per frame", vec![Measure::fixed(cap, 3)]),
             ],
             is_compact: false,
         }
@@ -185,8 +217,11 @@ impl RealValueTable {
             color: theme::GENERAL,
             columns: &["Frames"],
             rows: vec![
-                RealValueRow::new("Mini-Turbo", vec![mini_turbo.to_string()]),
-                RealValueRow::new("Super Mini-Turbo", vec![super_mini_turbo.to_string()]),
+                RealValueRow::new("Mini-Turbo", vec![Measure::fixed(mini_turbo as f32, 0)]),
+                RealValueRow::new(
+                    "Super Mini-Turbo",
+                    vec![Measure::fixed(super_mini_turbo as f32, 0)],
+                ),
             ],
             is_compact: false,
         }
@@ -200,9 +235,9 @@ impl RealValueTable {
             color: theme::GENERAL,
             columns: &[],
             rows: vec![
-                RealValueRow::new("Mass L", vec![mass_l.to_string()]),
-                RealValueRow::new("Mass H", vec![mass_h.to_string()]),
-                RealValueRow::new("Mass D", vec![mass_d.to_string()]),
+                RealValueRow::new("Mass L", vec![Measure::shortest(mass_l)]),
+                RealValueRow::new("Mass H", vec![Measure::shortest(mass_h)]),
+                RealValueRow::new("Mass D", vec![Measure::shortest(mass_d)]),
             ],
             is_compact: false,
         }
@@ -215,7 +250,7 @@ impl RealValueTable {
             title: "On-road traction",
             color: theme::GENERAL,
             columns: &[],
-            rows: vec![RealValueRow::new("Slip", vec![format!("{slip:.2}")])],
+            rows: vec![RealValueRow::new("Slip", vec![Measure::fixed(slip, 2)])],
             is_compact: false,
         }
     }
@@ -238,13 +273,17 @@ impl RealValueTable {
 
 pub struct ComparedLine {
     pub label: &'static str,
-    pub qualifier: String,
-    pub values: Vec<String>,
+    pub qualifier: &'static str,
+    pub measures: Vec<Measure>,
 }
 
 impl ComparedLine {
+    pub fn texts(&self) -> Vec<String> {
+        self.measures.iter().map(Measure::text).collect()
+    }
+
     pub fn is_identical(&self) -> bool {
-        self.values.windows(2).all(|pair| pair[0] == pair[1])
+        self.texts().windows(2).all(|pair| pair[0] == pair[1])
     }
 }
 
@@ -262,11 +301,11 @@ impl ComparedTable {
             let tables = RealValueTable::all(combo);
 
             if compared.is_empty() {
-                compared = tables.iter().map(Self::without_values).collect();
+                compared = tables.iter().map(Self::without_measures).collect();
             }
             for (compared_table, table) in compared.iter_mut().zip(&tables) {
-                for (line, value) in compared_table.lines.iter_mut().zip(table.values()) {
-                    line.values.push(value);
+                for (line, measure) in compared_table.lines.iter_mut().zip(table.measures()) {
+                    line.measures.push(measure);
                 }
             }
         }
@@ -275,24 +314,20 @@ impl ComparedTable {
     }
 
     // one line per value, qualified by the header above its cell
-    fn without_values(table: &RealValueTable) -> Self {
-        let mut columns: Vec<String> = table
-            .columns
-            .iter()
-            .map(|column| column.to_string())
-            .collect();
+    fn without_measures(table: &RealValueTable) -> Self {
+        let mut columns = table.columns;
         let mut lines = Vec::new();
 
         for row in &table.rows {
-            if row.is_header {
-                columns = row.cells.clone();
+            if let RowContent::Header(header) = &row.content {
+                columns = header;
                 continue;
             }
-            for i in 0..row.cells.len() {
+            for i in 0..row.cell_count() {
                 lines.push(ComparedLine {
                     label: row.label,
-                    qualifier: columns.get(i).cloned().unwrap_or_default(),
-                    values: Vec::new(),
+                    qualifier: columns.get(i).copied().unwrap_or_default(),
+                    measures: Vec::new(),
                 });
             }
         }

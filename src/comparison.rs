@@ -33,6 +33,7 @@ pub struct ComboEntry {
 pub struct Comparison {
     entries: Vec<ComboEntry>,
     active: usize,
+    reference: Option<ComboTag>,
 }
 
 impl Default for Comparison {
@@ -43,6 +44,7 @@ impl Default for Comparison {
                 combo: Combo::default(),
             }],
             active: 0,
+            reference: None,
         }
     }
 }
@@ -66,6 +68,19 @@ impl Comparison {
 
     pub fn is_full(&self) -> bool {
         self.entries.len() == MAX_COMBO_COUNT
+    }
+
+    // the combo the others are shown as differences from, if any
+    pub fn reference(&self) -> Option<ComboTag> {
+        self.reference
+    }
+
+    pub fn reference_position(&self) -> Option<usize> {
+        self.reference.and_then(|tag| self.position(tag))
+    }
+
+    pub fn set_reference(&mut self, reference: Option<ComboTag>) {
+        self.reference = reference.filter(|tag| self.position(*tag).is_some());
     }
 
     pub fn activate(&mut self, tag: ComboTag) {
@@ -98,6 +113,9 @@ impl Comparison {
         };
 
         self.entries.remove(position);
+        if self.reference == Some(tag) {
+            self.reference = None;
+        }
         if self.active > position || self.active == self.entries.len() {
             self.active -= 1;
         }

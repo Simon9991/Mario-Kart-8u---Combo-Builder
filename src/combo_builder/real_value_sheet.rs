@@ -77,16 +77,18 @@ fn render_row(
     is_compact: bool,
     column_count: usize,
 ) -> Stateful<Div> {
+    let texts = row.texts();
+
     row_line()
         .id((table_title, index))
         .role(Role::Row)
-        .aria_label(format!("{} {}", row.label, row.cells.join(", ")))
-        .when(row.is_header, |line| {
+        .aria_label(format!("{} {}", row.label, texts.join(", ")))
+        .when(row.is_header(), |line| {
             line.text_size(px(SMALL_TEXT_SIZE))
                 .text_color(rgb(theme::TEXT_MUTED))
         })
         .child(label_cell(is_compact).child(row.label))
-        .children(render_cells(row.cells.into_iter(), column_count))
+        .children(render_cells(texts.into_iter(), column_count))
 }
 
 // pads with empty cells so every line of a table has the same columns

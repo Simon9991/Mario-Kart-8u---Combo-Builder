@@ -1,11 +1,12 @@
 use super::{
+    measure::{compared_value, reference_for},
     real_values::{ComparedLine, ComparedTable},
     tag_badge::{tag_badge, tag_color},
 };
 use crate::{combo::Combo, comparison::ComboEntry, theme};
 use gpui::{App, Div, FontWeight, Role, Stateful, Window, div, prelude::*, px, rgb};
 
-const LABEL_WIDTH: f32 = 172.0;
+const LABEL_WIDTH: f32 = 160.0;
 const ROW_HEIGHT: f32 = 20.0;
 const BADGE_SIZE: f32 = 16.0;
 const SMALL_TEXT_SIZE: f32 = 11.0;
@@ -17,11 +18,15 @@ const FOOTNOTE: &str = "Speeds are in distance units per frame at 150cc. Values 
 #[derive(IntoElement)]
 pub struct RealValueComparison {
     entries: Vec<ComboEntry>,
+    reference_position: Option<usize>,
 }
 
 impl RealValueComparison {
-    pub fn new(entries: Vec<ComboEntry>) -> Self {
-        Self { entries }
+    pub fn new(entries: Vec<ComboEntry>, reference_position: Option<usize>) -> Self {
+        Self {
+            entries,
+            reference_position,
+        }
     }
 
     fn render_table(&self, table: ComparedTable) -> Stateful<Div> {
@@ -66,7 +71,7 @@ impl RealValueComparison {
                 "{} {}: {}",
                 line.label,
                 line.qualifier,
-                line.values.join(", ")
+                line.texts().join(", ")
             ))
             .when(is_identical, |row| row.opacity(IDENTICAL_OPACITY))
             .child(
@@ -82,11 +87,16 @@ impl RealValueComparison {
                             .child(line.qualifier),
                     ),
             )
-            .children(self.entries.iter().zip(line.values).map(|(entry, value)| {
-                value_cell()
-                    .text_color(rgb(tag_color(entry.tag)))
-                    .child(value)
-            }))
+            .children(self.entries.iter().zip(&line.measures).enumerate().map(
+                |(i, (entry, measure))| {
+                    compared_value(
+                        value_cell(),
+                        *measure,
+                        reference_for(&line.measures, self.reference_position, i),
+                        tag_color(entry.tag),
+                    )
+                },
+            ))
     }
 }
 
