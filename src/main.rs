@@ -2,6 +2,7 @@
 
 mod combo;
 mod combo_builder;
+mod comparison;
 mod data;
 mod theme;
 
@@ -13,7 +14,7 @@ use gpui_platform::application;
 
 const WINDOW_TITLE: &str = "MK8 Combo Builder";
 const WINDOW_WIDTH: f32 = 1280.0;
-const WINDOW_HEIGHT: f32 = 820.0;
+const WINDOW_HEIGHT: f32 = 880.0;
 const WINDOW_MIN_WIDTH: f32 = 960.0;
 const WINDOW_MIN_HEIGHT: f32 = 600.0;
 

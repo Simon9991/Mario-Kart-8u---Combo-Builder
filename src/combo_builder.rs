@@ -1,11 +1,15 @@
+mod bar_comparison;
 mod bar_table;
+mod combo_bar;
 mod part_picker;
+mod real_value_comparison;
 mod real_value_sheet;
 mod real_values;
 mod stat_panel;
+mod tag_badge;
 
 use crate::{
-    combo::Combo,
+    comparison::{ComboTag, Comparison},
     data::{SLOT_COUNT, Slot},
     theme,
 };
@@ -34,7 +38,7 @@ impl StatView {
 }
 
 pub struct ComboBuilder {
-    combo: Combo,
+    comparison: Comparison,
     stat_groups: [Vec<Vec<usize>>; SLOT_COUNT],
     stat_view: StatView,
     focus_handle: FocusHandle,
@@ -47,7 +51,7 @@ impl ComboBuilder {
         window.focus(&focus_handle, cx);
 
         Self {
-            combo: Combo::default(),
+            comparison: Comparison::default(),
             stat_groups: Slot::ALL.map(Slot::stat_groups),
             stat_view: StatView::default(),
             focus_handle,
@@ -55,7 +59,28 @@ impl ComboBuilder {
     }
 
     pub fn select(&mut self, slot: Slot, index: usize, cx: &mut Context<Self>) {
-        self.combo.select(slot, index);
+        self.comparison.active_combo_mut().select(slot, index);
+        cx.notify();
+    }
+
+    pub fn activate_combo(&mut self, tag: ComboTag, cx: &mut Context<Self>) {
+        self.comparison.activate(tag);
+        cx.notify();
+    }
+
+    pub fn add_combo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.comparison.add();
+        // the add button disappears once the comparison is full, taking the focus with it
+        if self.comparison.is_full() {
+            window.focus(&self.focus_handle, cx);
+        }
+        cx.notify();
+    }
+
+    pub fn remove_combo(&mut self, tag: ComboTag, window: &mut Window, cx: &mut Context<Self>) {
+        self.comparison.remove(tag);
+        // the clicked remove button is gone, keep the keyboard focus inside the app
+        window.focus(&self.focus_handle, cx);
         cx.notify();
     }
 
@@ -76,22 +101,31 @@ impl Render for ComboBuilder {
             .on_action(cx.listener(|_, _: &FocusPrevious, window, cx| window.focus_prev(cx)))
             .size_full()
             .flex()
+            .flex_col()
             .bg(rgb(theme::BACKGROUND))
             .text_color(rgb(theme::TEXT))
             .text_size(px(TEXT_SIZE))
+            .child(self.render_combo_bar(cx))
             .child(
                 div()
-                    .id("part-pickers")
                     .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .overflow_y_scroll()
+                    .min_h_0()
                     .flex()
-                    .flex_col()
-                    .gap_4()
-                    .p_4()
-                    .children(Slot::ALL.map(|slot| self.render_picker(slot, cx))),
+                    .child(
+                        div()
+                            .id("part-pickers")
+                            .flex_1()
+                            .min_w_0()
+                            .h_full()
+                            .overflow_y_scroll()
+                            .flex()
+                            .flex_col()
+                            .gap_4()
+                            .p_4()
+                            .children(self.render_editing_hint())
+                            .children(Slot::ALL.map(|slot| self.render_picker(slot, cx))),
+                    )
+                    .child(self.render_stat_panel(cx)),
             )
-            .child(self.render_stat_panel(cx))
     }
 }

@@ -1,12 +1,11 @@
-use super::{ComboBuilder, StatView, bar_table::BarTable, real_value_sheet::RealValueSheet};
-use crate::{data::Slot, theme};
-use gpui::{
-    Context, Div, FontWeight, Role, Stateful, div, prelude::*, px, relative, rgb, transparent_black,
+use super::{
+    ComboBuilder, StatView, bar_comparison::BarComparison, bar_table::BarTable,
+    real_value_comparison::RealValueComparison, real_value_sheet::RealValueSheet,
 };
+use crate::theme;
+use gpui::{AnyElement, Context, Div, Role, Stateful, div, prelude::*, px, rgb, transparent_black};
 
 const PANEL_WIDTH: f32 = 440.0;
-const BADGE_SIZE: f32 = 20.0;
-const BADGE_TEXT_SIZE: f32 = 11.0;
 const TABS_PADDING: f32 = 3.0;
 
 impl ComboBuilder {
@@ -24,41 +23,21 @@ impl ComboBuilder {
             .bg(rgb(theme::SURFACE))
             .border_l_1()
             .border_color(rgb(theme::BORDER))
-            .child(self.render_summary())
             .child(self.render_view_tabs(cx))
-            .child(match self.stat_view {
-                StatView::Bars => BarTable::new(self.combo).into_any_element(),
-                StatView::RealValues => RealValueSheet::new(self.combo).into_any_element(),
-            })
+            .child(self.render_stat_view())
     }
 
-    fn render_summary(&self) -> Div {
-        div()
-            .flex()
-            .flex_wrap()
-            .gap_y_1()
-            .children(Slot::ALL.map(|slot| {
-                div()
-                    .w(relative(0.5))
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .child(
-                        div()
-                            .w(px(BADGE_SIZE))
-                            .h(px(BADGE_SIZE))
-                            .flex_none()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .rounded_sm()
-                            .bg(rgb(theme::SURFACE_RAISED))
-                            .text_size(px(BADGE_TEXT_SIZE))
-                            .font_weight(FontWeight::BOLD)
-                            .child(slot.initial()),
-                    )
-                    .child(self.combo.part(slot).name)
-            }))
+    fn render_stat_view(&self) -> AnyElement {
+        let entries = self.comparison.entries();
+
+        match (self.stat_view, entries) {
+            (StatView::Bars, [entry]) => BarTable::new(entry.combo).into_any_element(),
+            (StatView::Bars, _) => BarComparison::new(entries.to_vec()).into_any_element(),
+            (StatView::RealValues, [entry]) => RealValueSheet::new(entry.combo).into_any_element(),
+            (StatView::RealValues, _) => {
+                RealValueComparison::new(entries.to_vec()).into_any_element()
+            }
+        }
     }
 
     fn render_view_tabs(&self, cx: &mut Context<Self>) -> Stateful<Div> {

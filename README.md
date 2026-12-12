@@ -49,6 +49,10 @@ cargo build --release
 
 Pick a driver, body, tires and glider. Parts boxed together have identical stats. The panel on the right has two tabs. Bars shows the points each part brings and the resulting in-game value for all 13 stats, including the hidden ones. Real values shows the numbers the game really uses. Tab and Shift-Tab move between parts, Enter or Space selects.
 
+### Comparing combos
+
+The bar at the top holds up to four combos, named A to D, each with its own color. "Add combo" copies the combo being edited, so a comparison starts from the same parts. Click a combo to edit it: the part picker then shows its parts in its color, and letters mark the parts used by the other combos. With two or more combos, both tabs of the right panel show one value per combo, and the stats that are the same for every combo are dimmed.
+
 ### Real values
 
 The Real values tab lists the values the game really uses for each stat. The point total of a stat is its level, from 1 to 20, and each level maps to one row of the game's tables.

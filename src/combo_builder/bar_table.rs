@@ -13,14 +13,14 @@ const SEGMENT_HEIGHT: f32 = 10.0;
 const SEGMENT_GAP: f32 = 2.0;
 const SMALL_TEXT_SIZE: f32 = 11.0;
 
-const MIN_IN_GAME_VALUE: f64 = 1.0;
-const MAX_IN_GAME_VALUE: f64 = 5.75;
+pub(super) const MIN_IN_GAME_VALUE: f64 = 1.0;
+pub(super) const MAX_IN_GAME_VALUE: f64 = 5.75;
 
 const FOOTNOTE: &str = "Values match the in-game bars. One segment is one point, worth 0.25. \
     Ground speed, acceleration, weight, ground handling and traction are the five bars \
     shown in game, the others are hidden stats.";
 
-const SECTIONS: [BarSection; 3] = [
+pub(super) const SECTIONS: [BarSection; 3] = [
     BarSection {
         title: "Speed",
         color: theme::SPEED,
@@ -54,9 +54,9 @@ const SECTIONS: [BarSection; 3] = [
     },
 ];
 
-struct BarRow {
-    stat: Stat,
-    label: &'static str,
+pub(super) struct BarRow {
+    pub(super) stat: Stat,
+    pub(super) label: &'static str,
 }
 
 impl BarRow {
@@ -65,10 +65,10 @@ impl BarRow {
     }
 }
 
-struct BarSection {
-    title: &'static str,
+pub(super) struct BarSection {
+    pub(super) title: &'static str,
     color: u32,
-    rows: &'static [BarRow],
+    pub(super) rows: &'static [BarRow],
 }
 
 #[derive(IntoElement)]

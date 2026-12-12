@@ -112,6 +112,13 @@ impl RealValueTable {
             .unwrap_or(0)
     }
 
+    fn values(&self) -> impl Iterator<Item = String> {
+        self.rows
+            .iter()
+            .filter(|row| !row.is_header)
+            .flat_map(|row| row.cells.iter().cloned())
+    }
+
     fn speed(combo: &Combo) -> Self {
         let ground = GROUND_SPEED_LEVELS[combo.level_index(Stat::GroundSpeed)];
         let water = WATER_SPEED_LEVELS[combo.level_index(Stat::WaterSpeed)];
@@ -126,6 +133,7 @@ impl RealValueTable {
                 RealValueRow::coin_speeds("Ground", ground),
                 RealValueRow::coin_speeds("Water", water),
                 RealValueRow::coin_speeds("Anti-gravity", anti_gravity),
+                RealValueRow::header(&["Gliding"]),
                 RealValueRow::new("Air", vec![format!("{gliding:.2}")]),
             ],
             is_compact: false,
@@ -175,13 +183,10 @@ impl RealValueTable {
         Self {
             title: "Mini-turbo",
             color: theme::GENERAL,
-            columns: &[],
+            columns: &["Frames"],
             rows: vec![
-                RealValueRow::new("Mini-Turbo", vec![format!("{mini_turbo} frames")]),
-                RealValueRow::new(
-                    "Super Mini-Turbo",
-                    vec![format!("{super_mini_turbo} frames")],
-                ),
+                RealValueRow::new("Mini-Turbo", vec![mini_turbo.to_string()]),
+                RealValueRow::new("Super Mini-Turbo", vec![super_mini_turbo.to_string()]),
             ],
             is_compact: false,
         }
@@ -227,6 +232,74 @@ impl RealValueTable {
             columns: &[],
             rows: [header].into_iter().chain(terrains).collect(),
             is_compact: true,
+        }
+    }
+}
+
+pub struct ComparedLine {
+    pub label: &'static str,
+    pub qualifier: String,
+    pub values: Vec<String>,
+}
+
+impl ComparedLine {
+    pub fn is_identical(&self) -> bool {
+        self.values.windows(2).all(|pair| pair[0] == pair[1])
+    }
+}
+
+pub struct ComparedTable {
+    pub title: &'static str,
+    pub lines: Vec<ComparedLine>,
+}
+
+impl ComparedTable {
+    // every combo yields the same tables and lines, only the values differ
+    pub fn all(combos: &[Combo]) -> Vec<Self> {
+        let mut compared: Vec<Self> = Vec::new();
+
+        for combo in combos {
+            let tables = RealValueTable::all(combo);
+
+            if compared.is_empty() {
+                compared = tables.iter().map(Self::without_values).collect();
+            }
+            for (compared_table, table) in compared.iter_mut().zip(&tables) {
+                for (line, value) in compared_table.lines.iter_mut().zip(table.values()) {
+                    line.values.push(value);
+                }
+            }
+        }
+
+        compared
+    }
+
+    // one line per value, qualified by the header above its cell
+    fn without_values(table: &RealValueTable) -> Self {
+        let mut columns: Vec<String> = table
+            .columns
+            .iter()
+            .map(|column| column.to_string())
+            .collect();
+        let mut lines = Vec::new();
+
+        for row in &table.rows {
+            if row.is_header {
+                columns = row.cells.clone();
+                continue;
+            }
+            for i in 0..row.cells.len() {
+                lines.push(ComparedLine {
+                    label: row.label,
+                    qualifier: columns.get(i).cloned().unwrap_or_default(),
+                    values: Vec::new(),
+                });
+            }
+        }
+
+        Self {
+            title: table.title,
+            lines,
         }
     }
 }
