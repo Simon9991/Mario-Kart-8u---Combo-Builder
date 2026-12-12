@@ -47,12 +47,31 @@ cargo run            # debug build
 cargo build --release
 ```
 
-Pick a driver, body, tires and glider. Parts boxed together have identical stats. The panel on the right shows the points each part brings and the resulting in-game value for all 13 stats, including the hidden ones. Tab and Shift-Tab move between parts, Enter or Space selects.
+Pick a driver, body, tires and glider. Parts boxed together have identical stats. The panel on the right has two tabs. Bars shows the points each part brings and the resulting in-game value for all 13 stats, including the hidden ones. Real values shows the numbers the game really uses. Tab and Shift-Tab move between parts, Enter or Space selects.
+
+### Real values
+
+The Real values tab lists the values the game really uses for each stat. The point total of a stat is its level, from 1 to 20, and each level maps to one row of the game's tables.
+
+| Stat | Values | Game parameter |
+|---|---|---|
+| Ground, water, anti-gravity speed | Top speed with 0 and with 10 coins, in distance units per frame at 150cc | `SpdMaxFwd_L`, `SpdMaxFwd_H` |
+| Air speed | Gliding speed | `Wing_SpdMaxFwd_N` |
+| Ground, water, anti-gravity handling | Steer, Drift, Auto-drift charge | `DirRotH`, `Drift_DirRotH`, `AutoDrift_ChargeRt` |
+| Air handling | Roll, Move | `Wing_StickLR_Roll`, `Wing_StickLR_Move` |
+| Acceleration | Factor (how fast the vehicle accelerates), Cap per frame (maximum speed gain per frame) | `Drive_SpdKfFwd`, `Drive_AccLmtFwd` |
+| Mini-turbo | Boost length in frames, for the Mini-Turbo and the Super Mini-Turbo | `Dash_FrmMiniT_Lv1`, `Dash_FrmMiniT_Lv2` |
+| Weight | Mass L, Mass H, Mass D, used when vehicles bump each other | `KartBound_MassL`, `MassH`, `MassD` |
+| On-road traction | Slip, 0.75 at every level | `SlipRt` |
+| Traction | Speed (relative top speed) and Slip on dirt, sand and ice, each with three variants L, M and H | `BrakeRt_*`, `SlipRt_*` |
+
+The meaning of each value comes from the [Mario Kart 8 in-game statistics](https://www.mariowiki.com/Mario_Kart_8_in-game_statistics) page of the Super Mario Wiki, whose tables match `Performance.bin`.
 
 ## Planned features
 
 - Coin speed curves: for the picked combo, a graph of ground, anti-gravity, underwater and air speed from 0 to 10 coins.
 - Coin time calculator: approximate seconds gained or lost by holding X coins instead of Y for Z seconds.
+- View menu: show or hide columns, graphs and other panels.
 
 ## Game data
 

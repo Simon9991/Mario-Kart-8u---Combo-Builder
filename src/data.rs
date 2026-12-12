@@ -1,4 +1,3 @@
-#[expect(dead_code, reason = "the level tables are not displayed yet")]
 pub mod performance;
 
 pub const STAT_COUNT: usize = 13;
@@ -71,6 +70,10 @@ impl Slot {
             Self::Tire => "Tires",
             Self::Glider => "Glider",
         }
+    }
+
+    pub fn initial(self) -> &'static str {
+        &self.name()[..1]
     }
 
     pub fn parts(self) -> &'static [Part] {

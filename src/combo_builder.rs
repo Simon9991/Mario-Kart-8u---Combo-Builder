@@ -1,4 +1,7 @@
+mod bar_table;
 mod part_picker;
+mod real_value_sheet;
+mod real_values;
 mod stat_panel;
 
 use crate::{
@@ -7,15 +10,33 @@ use crate::{
     theme,
 };
 use gpui::{Context, FocusHandle, Role, Window, actions, div, prelude::*, px, rgb};
-use stat_panel::StatPanel;
 
 actions!(combo_builder, [FocusNext, FocusPrevious]);
 
 const TEXT_SIZE: f32 = 13.0;
 
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub enum StatView {
+    #[default]
+    Bars,
+    RealValues,
+}
+
+impl StatView {
+    const ALL: [Self; 2] = [Self::Bars, Self::RealValues];
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::Bars => "Bars",
+            Self::RealValues => "Real values",
+        }
+    }
+}
+
 pub struct ComboBuilder {
     combo: Combo,
     stat_groups: [Vec<Vec<usize>>; SLOT_COUNT],
+    stat_view: StatView,
     focus_handle: FocusHandle,
 }
 
@@ -28,12 +49,18 @@ impl ComboBuilder {
         Self {
             combo: Combo::default(),
             stat_groups: Slot::ALL.map(Slot::stat_groups),
+            stat_view: StatView::default(),
             focus_handle,
         }
     }
 
     pub fn select(&mut self, slot: Slot, index: usize, cx: &mut Context<Self>) {
         self.combo.select(slot, index);
+        cx.notify();
+    }
+
+    pub fn show_stat_view(&mut self, stat_view: StatView, cx: &mut Context<Self>) {
+        self.stat_view = stat_view;
         cx.notify();
     }
 }
@@ -65,6 +92,6 @@ impl Render for ComboBuilder {
                     .p_4()
                     .children(Slot::ALL.map(|slot| self.render_picker(slot, cx))),
             )
-            .child(StatPanel::new(self.combo))
+            .child(self.render_stat_panel(cx))
     }
 }

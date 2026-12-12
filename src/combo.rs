@@ -31,6 +31,11 @@ impl Combo {
             .sum()
     }
 
+    // the game calls the point sum "level", from 1 to 20: level 1 is the first table row
+    pub fn level_index(&self, stat: Stat) -> usize {
+        usize::from(self.points(stat).clamp(1, MAX_POINTS)) - 1
+    }
+
     pub fn in_game_value(&self, stat: Stat) -> f32 {
         (f32::from(self.points(stat)) + 3.0) / 4.0
     }
