@@ -24,10 +24,10 @@ impl ComboBuilder {
             .border_l_1()
             .border_color(rgb(theme::BORDER))
             .child(self.render_view_tabs(cx))
-            .child(self.render_stat_view())
+            .child(self.render_stat_view(cx))
     }
 
-    fn render_stat_view(&self) -> AnyElement {
+    fn render_stat_view(&self, cx: &mut Context<Self>) -> AnyElement {
         let entries = self.comparison.entries();
 
         match (self.stat_view, entries) {
@@ -37,6 +37,7 @@ impl ComboBuilder {
             (StatView::RealValues, _) => {
                 RealValueComparison::new(entries.to_vec()).into_any_element()
             }
+            (StatView::Coins, _) => self.render_coin_sheet(cx).into_any_element(),
         }
     }
 

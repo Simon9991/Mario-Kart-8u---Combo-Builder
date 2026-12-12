@@ -71,10 +71,16 @@ The Real values tab lists the values the game really uses for each stat. The poi
 
 The meaning of each value comes from the [Mario Kart 8 in-game statistics](https://www.mariowiki.com/Mario_Kart_8_in-game_statistics) page of the Super Mario Wiki, whose tables match `Performance.bin`.
 
+### Coins tab
+
+The Coins tab charts the top speed of each combo from 0 to 10 coins on ground, in water and in anti-gravity, and holds a calculator: pick two coin counts and a duration to see the time lost or gained, for example 8 coins instead of 10 for 15 seconds.
+
+- The game data only stores the speed with 0 and with 10 coins. The values in between assume that each coin adds the same amount, which is not confirmed by an external source.
+- The time difference is `seconds * (speed with the reference coins / speed with the other coins - 1)`: the extra time needed to cover the distance driven in that duration at top speed with the reference coins. It ignores acceleration, drifting and boosts, and it is the same in every engine class.
+- Gliding speed has a single value in the game data, so it has no curve.
+
 ## Planned features
 
-- Coin speed curves: for the picked combo, a graph of ground, anti-gravity, underwater and air speed from 0 to 10 coins.
-- Coin time calculator: approximate seconds gained or lost by holding X coins instead of Y for Z seconds.
 - View menu: show or hide columns, graphs and other panels.
 
 ## Game data

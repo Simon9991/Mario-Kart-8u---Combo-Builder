@@ -1,14 +1,17 @@
 mod bar_comparison;
 mod bar_table;
+mod coin_sheet;
 mod combo_bar;
 mod part_picker;
 mod real_value_comparison;
 mod real_value_sheet;
 mod real_values;
+mod speed_chart;
 mod stat_panel;
 mod tag_badge;
 
 use crate::{
+    coins::CoinCalculator,
     comparison::{ComboTag, Comparison},
     data::{SLOT_COUNT, Slot},
     theme,
@@ -24,15 +27,17 @@ pub enum StatView {
     #[default]
     Bars,
     RealValues,
+    Coins,
 }
 
 impl StatView {
-    const ALL: [Self; 2] = [Self::Bars, Self::RealValues];
+    const ALL: [Self; 3] = [Self::Bars, Self::RealValues, Self::Coins];
 
     fn name(self) -> &'static str {
         match self {
             Self::Bars => "Bars",
             Self::RealValues => "Real values",
+            Self::Coins => "Coins",
         }
     }
 }
@@ -41,6 +46,7 @@ pub struct ComboBuilder {
     comparison: Comparison,
     stat_groups: [Vec<Vec<usize>>; SLOT_COUNT],
     stat_view: StatView,
+    coin_calculator: CoinCalculator,
     focus_handle: FocusHandle,
 }
 
@@ -54,6 +60,7 @@ impl ComboBuilder {
             comparison: Comparison::default(),
             stat_groups: Slot::ALL.map(Slot::stat_groups),
             stat_view: StatView::default(),
+            coin_calculator: CoinCalculator::default(),
             focus_handle,
         }
     }
@@ -86,6 +93,16 @@ impl ComboBuilder {
 
     pub fn show_stat_view(&mut self, stat_view: StatView, cx: &mut Context<Self>) {
         self.stat_view = stat_view;
+        cx.notify();
+    }
+
+    pub fn step_coin_calculator(
+        &mut self,
+        apply: fn(&mut CoinCalculator, i32),
+        step: i32,
+        cx: &mut Context<Self>,
+    ) {
+        apply(&mut self.coin_calculator, step);
         cx.notify();
     }
 }
