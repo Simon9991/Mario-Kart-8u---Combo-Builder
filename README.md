@@ -47,6 +47,13 @@ cargo run            # debug build
 cargo build --release
 ```
 
+Pick a driver, body, tires and glider. Parts boxed together have identical stats. The panel on the right shows the points each part brings and the resulting in-game value for all 13 stats, including the hidden ones. Tab and Shift-Tab move between parts, Enter or Space selects.
+
+## Planned features
+
+- Coin speed curves: for the picked combo, a graph of ground, anti-gravity, underwater and air speed from 0 to 10 coins.
+- Coin time calculator: approximate seconds gained or lost by holding X coins instead of Y for Z seconds.
+
 ## Game data
 
 The stats are hard-coded in `src/data/performance.rs`, generated from the game's `Performance.bin`. The app does not need that file to build or run.

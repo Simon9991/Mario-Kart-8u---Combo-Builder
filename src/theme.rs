@@ -1,0 +1,14 @@
+pub const BACKGROUND: u32 = 0x12141a;
+pub const SURFACE: u32 = 0x1a1d25;
+pub const SURFACE_RAISED: u32 = 0x262a36;
+pub const BORDER: u32 = 0x2c313d;
+pub const TEXT: u32 = 0xe8eaf0;
+pub const TEXT_MUTED: u32 = 0x8a91a0;
+pub const ACCENT: u32 = 0xffc233;
+pub const ACCENT_BORDER: u32 = 0x8a6a1c;
+pub const ACCENT_TEXT: u32 = 0x1a1400;
+pub const FOCUS_RING: u32 = 0xffffff;
+pub const BAR_TRACK: u32 = 0x2a2f3b;
+pub const SPEED: u32 = 0xff6b57;
+pub const HANDLING: u32 = 0x57a6ff;
+pub const GENERAL: u32 = 0x4cd6a0;
