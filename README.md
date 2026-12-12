@@ -6,7 +6,7 @@ Built in Rust with [GPUI](https://gpui.rs). Targets Windows, macOS and Linux on 
 
 ## Requirements
 
-Rust is pinned in `rust-toolchain.toml` (GPUI tracks the latest stable and guarantees no MSRV). With `rustup`, the right toolchain is selected automatically; install it with `rustup toolchain install` from the repository root if needed.
+Latest stable Rust (`rustup update stable`). GPUI tracks the latest stable and guarantees no MSRV.
 
 ### macOS
 
@@ -49,4 +49,18 @@ cargo build --release
 
 ## Game data
 
-The stats come from the game's `Performance.bin`. That file is not part of this repository: dump it from your own copy of the game and place it at the repository root.
+The stats are hard-coded in `src/data/performance.rs`, generated from the game's `Performance.bin`. The app does not need that file to build or run.
+
+To regenerate the tables, dump `Performance.bin` from your own copy of the game (it is not part of this repository), place it at the repository root and run:
+
+```sh
+cargo run --example extract_performance
+```
+
+The file stores no names: part names live in `examples/extract_performance.rs`, in the game's internal part order.
+
+## License
+
+[MIT](LICENSE). Reuse it freely, as long as the copyright notice is kept.
+
+This project is not affiliated with Nintendo. Mario Kart is a trademark of Nintendo.

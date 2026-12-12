@@ -1,6 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod combo_builder;
+#[expect(
+    dead_code,
+    reason = "the combo builder UI does not read the game data yet"
+)]
+mod data;
 
 use combo_builder::ComboBuilder;
 use gpui::{App, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size};
