@@ -1,6 +1,6 @@
 [package]
 name = "combo_builder_mk8"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 description = "Mario Kart 8 (Wii U) combo builder for Time Trials"
 license = "MIT"
